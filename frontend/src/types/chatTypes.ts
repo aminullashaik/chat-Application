@@ -21,6 +21,9 @@ export interface ChatState {
     error: string | null;
 }
 
+export interface EditMessage{
+    content?: string;
+}
 export interface SendMessagePayload {
     conversationId: number;
     content: string;

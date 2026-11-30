@@ -3,20 +3,21 @@ import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "@/store/store";
 import type { Channel, ChannelMessage } from "@/types/channelTypes";
 import ChannelMessages from "@/components/channels/ChannelMessages";
-import { Hash, LogIn, Send } from "lucide-react";
+import { Hash, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { appendChannelMessage, fetchChannelMessages } from "@/store/slice/channel.slice";
 import { getSocket } from "@/services/socketServices";
-import { joinChannel } from "@/services/channelServices";
 
 export default function ChannelChat({channel}: {channel: Channel} ) {
   const dispatch = useDispatch<AppDispatch>();
     //user nd msgs from store
   const currentUser = useSelector((state: RootState) => state.auth.user);
-  const {messages = [], error} = useSelector((state: RootState) => state.channels);
+  const {messages = []} = useSelector((state: RootState) => state.channels);
   const [inputText, setInputText] = useState("");
-  const isNotMember = error === "You are not a member of this channel";
+  const [members, setMenbers] = useState<any[]>([]);
+  const [showMembers, setShowMembers] = useState(false);
+  const [allUser, setAllUsers] = useState<any[]>([]);
 
   useEffect(() => {
     if(!channel?.id) return;
@@ -41,12 +42,6 @@ export default function ChannelChat({channel}: {channel: Channel} ) {
     }
   }, [channel?.id, dispatch]);
 
-  const handleJoin = async () => {
-    await joinChannel(channel.id);
-    dispatch(fetchChannelMessages(channel.id)); // Reloads messages now that you're a member
-    const socket = getSocket();
-    if (socket) socket.emit("join_channel", { channelId: channel.id });
-  };
 
 
   const handleSendMessage = (e: React.FormEvent) => {
@@ -76,17 +71,8 @@ export default function ChannelChat({channel}: {channel: Channel} ) {
           <p className="text-[11px] text-slate-400">{channel.description}</p>
         </div>
       </div>
-      {/* If Not Member -> Show Join Button */}
-      {isNotMember ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3">
-          <p className="text-sm text-slate-600">You haven't joined #{channel.name} yet.</p>
-          <Button onClick={handleJoin} className="bg-indigo-600 text-white text-xs px-4 py-2 rounded-xl">
-            <LogIn className="h-4 w-4 mr-1.5" /> Join Channel
-          </Button>
-        </div>
-      ) : (
-        /* If Member -> Show Chat */
-        <>
+
+
           <div className="flex-1 overflow-y-auto">
             <ChannelMessages messages={messages} currentUserId={currentUser?.id} />
           </div>
@@ -101,8 +87,6 @@ export default function ChannelChat({channel}: {channel: Channel} ) {
               <Send className="h-4 w-4" />
             </Button>
           </form>
-        </>
-      )}
     </div>
   );
 }

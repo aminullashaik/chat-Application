@@ -78,31 +78,35 @@ export const chatSlice = createSlice({
                 state.onlineUserIds = state.onlineUserIds.filter((id) => Number(id) !== targetId);
             }
         },
-    },
+        editMessage: (state, action:PayloadAction<{id: number; content: string}>) => {
+            const msg = state.messages.find((m) => m.id === action.payload.id);
+            if(msg){
+                msg.content =action.payload.content;
+            }
+        },
+        deleteMessage: (state, action:PayloadAction<number>) => {
+            state.messages = state.messages.filter((m) => m.id !== action.payload);
+        }
+},
 
-    extraReducers: (builder) => {
-        builder
-            .addCase(fetchMessages.pending, (state) => {
-                state.loadingMessages = true;
-            })
-            .addCase(fetchMessages.fulfilled, (state, action) => {
-                state.loadingMessages = false;
-                state.conversationId = action.payload.conversationId;
-                state.messages = action.payload.messages;
-            })
-            .addCase(fetchMessages.rejected, (state, action) => {
-                state.loadingMessages = false;
-                state.error = action.payload as string;
-            })
-            .addCase(editMessage.pending, (state) => {
-                state.loadingMessages = true;
-            })
-            .addCase(editMessage.fulfilled, (state, action) => {
-                state.loadingMessages = false;
-                state.mes
-            })
-    },
+extraReducers: (builder) => {
+    builder
+    .addCase(fetchMessages.pending, (state) => {
+        state.loadingMessages = true;
+
+    })
+    .addCase(fetchMessages.fulfilled, (state, action) => {
+        state.loadingMessages = false;
+        state.conversationId = action.payload.conversationId;
+        state.messages = action.payload.messages;
+        state.error = null;
+    })
+    .addCase(fetchMessages.rejected, (state, action) => {
+        state.loadingMessages = false;
+        state.error = action.payload as string;
+    })
+},
 });
 
-export const { setSelectedUser, appendMessage, setOnlineUsers, updateUserStatus } = chatSlice.actions;
+export const { setSelectedUser, appendMessage, setOnlineUsers, updateUserStatus, editMessage, deleteMessage} = chatSlice.actions;
 export default chatSlice.reducer;
