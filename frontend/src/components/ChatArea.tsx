@@ -1,6 +1,6 @@
 import { appendMessage, deleteMessage, editMessage } from "@/store/slice/chat.slice";
 import type { AppDispatch, RootState } from "@/store/store";
-import { MessageSquare, MoreVertical, Pencil, Send, Trash, Trash2 } from "lucide-react";
+import { MessageSquare, MoreVertical, Pencil, Send, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { ScrollArea } from "./ui/scroll-area";
@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Message } from "@/types/chatTypes";
 import { getSocket } from "@/services/socketServices";
-import { data } from "react-router-dom";
 
 export default function ChatArea() {
     const dispatch = useDispatch<AppDispatch>();
