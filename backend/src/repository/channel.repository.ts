@@ -37,11 +37,12 @@ export const createAndSaveChannel = async (name: string, description: string, cr
 
 export const getAllChannels = async () => {
     return await channelRepository.find({
-        relations: ["user"],
+        relations: ["user", "channelMembers", "channelMembers.user"],
         select: {
             id: true,
             name: true,
             description: true,
+            createdBy: true,
             createdAt: true,
             user: {
                 id: true,
@@ -74,6 +75,7 @@ export const getChannelById = async (channelId: number) => {
             id: true,
             name: true,
             description: true,
+            createdBy: true,
             createdAt: true,
             user: {
                 id: true,

@@ -8,10 +8,10 @@ import { Search, Trash2, Users, Loader2, AlertCircle } from "lucide-react";
 export function UserPage() {
     const dispatch = useDispatch<AppDispatch>();
 
-    const {users = [],
+    const { users = [],
         loading = false,
         error = null
-    } = useSelector((state: RootState) => state.users || {});
+    } = useSelector((state: RootState) => state.users);
 
     const [searchTerms, setSearchTerm] = useState("");
     useEffect(() => {
@@ -20,7 +20,7 @@ export function UserPage() {
 
     const searchUsers = useMemo(() => {
         const term = searchTerms.toLowerCase().trim();
-        if(!term) return users;
+        if (!term) return users;
         return users.filter((user) => {
             return (
                 user.name?.toLowerCase().includes(term) ||
@@ -31,19 +31,19 @@ export function UserPage() {
     }, [users, searchTerms]);
 
 
-    const handleDeleteUsers = async(id: number, name: string) => {
-        if(!window.confirm(`Confim to delete ${name}?`)) return;
-        try{
+    const handleDeleteUsers = async (id: number, name: string) => {
+        if (!window.confirm(`Confim to delete ${name}?`)) return;
+        try {
             await dispatch(deleteUser(id)).unwrap();
         } catch (error: any) {
             alert(error || "Failed to load");
         }
     };
-    return(
+    return (
 
-    <div className="min-h-screen bg-slate-50/60 p-6 sm:p-8">
+        <div className="min-h-screen bg-slate-50/60 p-6 sm:p-8">
             <div className="max-w-6xl mx-auto space-y-6">
-                
+
                 {/* --- HEADER --- */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
                     <div>
