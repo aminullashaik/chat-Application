@@ -31,23 +31,6 @@ export const fetchMessages = createAsyncThunk(
     }
 );
 
-export const editMessage = createAsyncThunk(
-
-    "message/editMessage",
-
-    async({ messageId, content }: { messageId: number | string; content: string } , { rejectWithValue }) => {
-
-    try {
-
-        const response = await api.put(`/messages/${messageId}`, {content} );
-        return response.data.data
-
-        } catch (err: any) {
-            return rejectWithValue(err.response?.data?.message);
-    }
-}
-)
-
 export const chatSlice = createSlice({
     name: "chat",
     initialState,
@@ -87,6 +70,7 @@ export const chatSlice = createSlice({
         deleteMessage: (state, action:PayloadAction<number>) => {
             state.messages = state.messages.filter((m) => m.id !== action.payload);
         }
+        
 },
 
 extraReducers: (builder) => {

@@ -16,33 +16,42 @@ export default function ChannelSidebar() {
   const dispatch = useDispatch<AppDispatch>();
 
   const currentUser = useSelector((state: RootState) => state.auth.user);
-  const { users = [] } = useSelector((state: RootState) => state.users || {});
+  const { users } = useSelector((state: RootState) => state.users);
   const { selectedUser, onlineUserIds = [] } = useSelector(
     (state: RootState) => state.chat
   );
 
-  const {channels = [], selectedChannel} = useSelector(
+  const { channels = [], selectedChannel } = useSelector(
     (state: RootState) => state.channels
   );
 
   const [isDmsOpen, setIsDmsOpen] = useState(true);
 
+  const myChannels = channels.filter((channel: any) => {
+    const isCreator = Number(channel.createdBy ?? channel.user?.id) === Number(currentUser?.id);
+    const isMember = (channel.channelMembers ?? channel.members)?.some(
+      (member: any) => Number(member.user?.id ?? member.userId) === Number(currentUser?.id)
+    );
+    return isCreator || isMember;
+  });
+
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   useEffect(() => {
-      dispatch(fetchUsers());
+    dispatch(fetchUsers());
     dispatch(fetchChannels());
-  },[dispatch]);
+  }, [dispatch]);
 
   // submits CreateChannel form
   const handleCreateChannel = async (payload: CreateChannelPayload) => {
     //get from backend
     await dispatch(createChannelThunk(payload));
+
     setIsCreateOpen(false);
   };
 
   return (
     <div className="flex h-full w-64 flex-col bg-slate-800 text-slate-300 border-r border-slate-700 dark:bg-slate-900 dark:border-slate-800">
-      
+
       {/*  TITLE HEADER */}
       <div className="flex h-14 items-center justify-between px-4 border-b border-slate-700/50 hover:bg-slate-700/30 cursor-pointer transition-colors">
         <div className="flex flex-col min-w-0">
@@ -60,20 +69,20 @@ export default function ChannelSidebar() {
       {/* MAIN SCROLLABLE BODY */}
       <ScrollArea className="flex-1 px-2 pt-3">
         {/* connected to redux */}
-         <ChannelList
-            channels={channels}
-            selectedChannelId={selectedChannel?.id}
-            onSelectChannel={(channel) => {
+        <ChannelList
+          channels={myChannels}
+          selectedChannelId={selectedChannel?.id}
+          onSelectChannel={(channel) => {
             dispatch(setSelectedUser(null));
             dispatch(setSelectedChannel(channel));
-            }}
-            onOpenCreateModal={() => setIsCreateOpen(true)}
-          />
+          }}
+          onOpenCreateModal={() => setIsCreateOpen(true)}
+        />
 
         {/*DIRECT MESSAGES SECTION*/}
         <div className="mb-6">
           <div className="group flex items-center justify-between px-1 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <button 
+            <button
               onClick={() => setIsDmsOpen(!isDmsOpen)}
               className="flex items-center gap-1 hover:text-white transition-colors text-[11px] cursor-pointer"
             >
@@ -99,10 +108,9 @@ export default function ChannelSidebar() {
                         dispatch(fetchMessages(user.id));
                       }}
                       className={`group/item flex w-full items-center justify-between rounded-md px-2 py-1.5 text-sm font-medium transition-colors cursor-pointer
-                        ${
-                          isSelected 
-                            ? "bg-indigo-600 text-white font-semibold" 
-                            : "hover:bg-slate-700/40 text-slate-300 hover:text-white"
+                        ${isSelected
+                          ? "bg-indigo-600 text-white font-semibold"
+                          : "hover:bg-slate-700/40 text-slate-300 hover:text-white"
                         }
                       `}
                     >
@@ -111,7 +119,7 @@ export default function ChannelSidebar() {
                         <div className="relative flex h-6 w-6 items-center justify-center rounded bg-slate-600 text-[11px] font-bold text-white shrink-0">
                           {user.name?.charAt(0).toUpperCase() || "U"}
                           <span className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-slate-800
-                            ${isOnline ? "bg-emerald-500" : "bg-slate-500"}`} 
+                            ${isOnline ? "bg-emerald-500" : "bg-slate-500"}`}
                           />
                         </div>
                         <span className="truncate">{user.name}</span>
